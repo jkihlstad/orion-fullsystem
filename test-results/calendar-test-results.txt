@@ -1,0 +1,366 @@
+================================================================================
+                    ORION CALENDAR APP TEST RESULTS
+================================================================================
+Timestamp: 2026-01-11 00:35:23 PST
+Gateway URL: http://127.0.0.1:8787
+================================================================================
+
+
+================================================================================
+TEST: Golden Flow Test
+Script: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/golden_flow.sh
+Started: 2026-01-11 00:35:23
+--------------------------------------------------------------------------------
+[1;33m[WARN][0m Using env.example - copy to env.sh and configure
+
+============================================================
+  CALENDAR APP - WINDOW D GOLDEN FLOW TEST
+============================================================
+
+TraceId: calendar-test-20260111-b39e10e8
+
+
+[0;34m======================================================================[0m
+[0;34mStep CAL-1: Launch + Permissions (session_started, permission_granted)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - cannot run authenticated tests
+[1;33m[INFO][0m Set CLERK_JWT in tools/.env to enable auth tests
+
+[0;34m======================================================================[0m
+[0;34mStep CAL-2: Import from Apple Calendar (sync_started, sync_completed, event_imported)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping import test
+
+[0;34m======================================================================[0m
+[0;34mStep CAL-3: Create Event in Orion (event_created)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping create test
+
+[0;34m======================================================================[0m
+[0;34mStep CAL-4: Bi-directional Sync Toggle (sync_setting_changed x2)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping sync toggle test
+
+============================================================
+  WINDOW D GOLDEN FLOW TEST SUMMARY
+============================================================
+
+[1;33m[INFO][0m Tests Passed: 0 / 4
+[1;33m[INFO][0m Total Events Ingested: 0 / 8
+[1;33m[INFO][0m TraceId: calendar-test-20260111-b39e10e8
+
+Results saved to: /tmp/orion_spine/phase1_calendar_golden_flow.json
+
+[0;31m[FAIL][0m Some calendar golden flow tests failed
+
+Window D Criteria Status:
+  [ ] CAL-1: session_started + permission_granted
+  [ ] CAL-2: sync_started + sync_completed + event_imported
+  [ ] CAL-3: event_created
+  [ ] CAL-4: sync_setting_changed (x2)
+
+--------------------------------------------------------------------------------
+Completed: 2026-01-11 00:35:24
+Status: FAILED (exit code: 1)
+================================================================================
+
+================================================================================
+TEST: Permissions Test
+Script: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/test_permissions.sh
+Started: 2026-01-11 00:35:24
+--------------------------------------------------------------------------------
+[1;33m[WARN][0m Using env.example - copy to env.sh and configure
+
+============================================================
+  CALENDAR APP - PERMISSION TESTS
+============================================================
+
+TraceId: calendar-perm-20260111-e0a27b8c
+
+
+[0;34m======================================================================[0m
+[0;34mStep 1: Permission Granted Flow (permission_granted)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - cannot run authenticated tests
+[1;33m[INFO][0m Set CLERK_JWT in tools/.env to enable auth tests
+
+[0;34m======================================================================[0m
+[0;34mStep 2: Permission Denied Flow (permission_denied)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping denied test
+
+[0;34m======================================================================[0m
+[0;34mStep 3: iOS Settings Toggle - Permission Revoked[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping settings toggle test
+
+[0;34m======================================================================[0m
+[0;34mStep 4: UI Blocked State Verification[0m
+[0;34m======================================================================[0m
+[1;33m[INFO][0m This test requires manual verification on the device/simulator:
+
+   Manual Steps:
+   1. Go to iOS Settings > Privacy & Security > Calendars
+   2. Toggle OFF permission for Orion
+   3. Open Orion Calendar app
+   4. Verify the following UI elements:
+
+   Expected UI State:
+   [x] Clear message indicating calendar access is blocked
+   [x] Button or link to open iOS Settings
+   [x] App does not crash or show unexpected errors
+   [x] No calendar data is displayed (empty state)
+
+[1;33m[INFO][0m Mark as PASS if all UI verification steps completed successfully
+
+============================================================
+  PERMISSION TESTS SUMMARY
+============================================================
+
+[1;33m[INFO][0m Tests Passed: 1 / 4
+[1;33m[INFO][0m Total Events Ingested: 0
+[1;33m[INFO][0m TraceId: calendar-perm-20260111-e0a27b8c
+
+Results saved to: /tmp/orion_spine/phase1_calendar_permissions.json
+
+[0;31m[FAIL][0m Some permission tests failed
+
+--------------------------------------------------------------------------------
+Completed: 2026-01-11 00:35:24
+Status: FAILED (exit code: 1)
+================================================================================
+
+================================================================================
+TEST: Import Test
+Script: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/test_import.sh
+Started: 2026-01-11 00:35:24
+--------------------------------------------------------------------------------
+[1;33m[WARN][0m Using env.example - copy to env.sh and configure
+
+============================================================
+  CALENDAR APP - APPLE CALENDAR IMPORT TESTS
+============================================================
+
+TraceId: calendar-import-20260111-7ee34918
+
+
+[0;34m======================================================================[0m
+[0;34mStep 0: Pre-flight Check[0m
+[0;34m======================================================================[0m
+[1;33m[INFO][0m Before running this test, ensure you have created an event in Apple Calendar:
+
+   Recommended Test Event:
+   - Title: 'Orion Import Test Event'
+   - Date: Tomorrow
+   - Time: 10:00 AM - 11:00 AM
+   - Calendar: Any available calendar
+
+[1;33m[INFO][0m Press Enter to continue or Ctrl+C to cancel...
+
+
+[0;34m======================================================================[0m
+[0;34mStep 1: Simulate Apple Calendar Event Creation[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - cannot run authenticated tests
+[1;33m[INFO][0m Set CLERK_JWT in tools/.env to enable auth tests
+
+[0;34m======================================================================[0m
+[0;34mStep 2: Trigger Sync from Apple Calendar[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping sync test
+
+[0;34m======================================================================[0m
+[0;34mStep 3: Verify Event Import (event_imported)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping import verification
+
+[0;34m======================================================================[0m
+[0;34mStep 4: Import Multiple Events (batch import)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping batch import test
+
+[0;34m======================================================================[0m
+[0;34mStep 5: Complete Sync (sync_completed)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping sync completion
+
+============================================================
+  IMPORT TESTS SUMMARY
+============================================================
+
+[1;33m[INFO][0m Tests Passed: 0 / 4
+[1;33m[INFO][0m Events Imported: 0
+[1;33m[INFO][0m Total Events Ingested: 0
+[1;33m[INFO][0m TraceId: calendar-import-20260111-7ee34918
+
+Results saved to: /tmp/orion_spine/phase1_calendar_import.json
+
+[0;31m[FAIL][0m Some import tests failed
+
+--------------------------------------------------------------------------------
+Completed: 2026-01-11 00:37:32
+Status: FAILED (exit code: 1)
+================================================================================
+
+================================================================================
+TEST: Bidirectional Test
+Script: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/test_bidirectional.sh
+Started: 2026-01-11 00:37:32
+--------------------------------------------------------------------------------
+[1;33m[WARN][0m Using env.example - copy to env.sh and configure
+
+============================================================
+  CALENDAR APP - BI-DIRECTIONAL SYNC TESTS
+============================================================
+
+TraceId: calendar-bidir-20260111-0fb99af9
+
+
+[0;34m======================================================================[0m
+[0;34mStep 1: Toggle Bi-directional Sync OFF (sync_setting_changed)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - cannot run authenticated tests
+[1;33m[INFO][0m Set CLERK_JWT in tools/.env to enable auth tests
+
+[0;34m======================================================================[0m
+[0;34mStep 2: Create Event with Sync OFF (verify NOT in Apple Calendar)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping create test
+
+[0;34m======================================================================[0m
+[0;34mStep 3: Toggle Bi-directional Sync ON (sync_setting_changed)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping toggle ON test
+
+[0;34m======================================================================[0m
+[0;34mStep 4: Create Event with Sync ON (verify IN Apple Calendar)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping synced create test
+
+[0;34m======================================================================[0m
+[0;34mStep 5: Verify Sync Push (event_synced_to_external)[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m CLERK_JWT not set - skipping sync push verification
+
+============================================================
+  BI-DIRECTIONAL SYNC TESTS SUMMARY
+============================================================
+
+[1;33m[INFO][0m Tests Passed: 0 / 5
+[1;33m[INFO][0m Total Events Ingested: 0
+[1;33m[INFO][0m TraceId: calendar-bidir-20260111-0fb99af9
+
+[1;33m[INFO][0m sync_setting_changed Events: 2 expected
+
+Results saved to: /tmp/orion_spine/phase1_calendar_bidirectional.json
+
+[0;31m[FAIL][0m Some bi-directional sync tests failed
+
+--------------------------------------------------------------------------------
+Completed: 2026-01-11 00:37:32
+Status: FAILED (exit code: 1)
+================================================================================
+
+================================================================================
+TEST: Negative Test
+Script: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/test_negative.sh
+Started: 2026-01-11 00:37:32
+--------------------------------------------------------------------------------
+[1;33m[WARN][0m Using env.example - copy to env.sh and configure
+
+============================================================
+  CALENDAR APP - NEGATIVE TESTS (CAL-N1, CAL-N2)
+============================================================
+
+TraceId: calendar-neg-20260111-7737810b
+
+
+[0;34m======================================================================[0m
+[0;34mStep CAL-N1: Permission Denied Handling[0m
+[0;34m======================================================================[0m
+
+[1;33m[INFO][0m This test validates that the app handles permission denial gracefully.
+
+   Manual Pre-requisite:
+   1. Go to iOS Settings > Privacy & Security > Calendars
+   2. Toggle OFF permission for Orion
+   3. Then run this test
+
+[0;31m[FAIL][0m CLERK_JWT not set - cannot run authenticated tests
+[1;33m[INFO][0m Set CLERK_JWT in tools/.env to enable auth tests
+
+[0;34m======================================================================[0m
+[0;34mStep CAL-N2: Duplicate Import Protection[0m
+[0;34m======================================================================[0m
+
+[1;33m[INFO][0m This test validates that rapid duplicate sync requests are handled gracefully.
+
+[0;31m[FAIL][0m CLERK_JWT not set - skipping duplicate test
+
+============================================================
+  NEGATIVE TESTS SUMMARY
+============================================================
+
+[1;33m[INFO][0m Tests Passed: 0 / 2
+[1;33m[INFO][0m Total Events Ingested: 0
+[1;33m[INFO][0m TraceId: calendar-neg-20260111-7737810b
+
+Results saved to: /tmp/orion_spine/phase1_calendar_negative.json
+
+[0;31m[FAIL][0m Some negative tests failed
+
+--------------------------------------------------------------------------------
+Completed: 2026-01-11 00:37:32
+Status: FAILED (exit code: 1)
+================================================================================
+
+================================================================================
+TEST: Dashboard Verification Test
+Script: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/verify_in_dashboard.sh
+Started: 2026-01-11 00:37:32
+--------------------------------------------------------------------------------
+[1;33m[WARN][0m Using env.example - copy to env.sh and configure
+
+============================================================
+  CALENDAR APP - DASHBOARD VERIFICATION (D3)
+============================================================
+
+/Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-calendar/verify_in_dashboard.sh: line 30: calendar.session_started: syntax error: invalid arithmetic operator (error token is ".session_started")
+
+[0;34m======================================================================[0m
+[0;34mStep 1: Fetching calendar.* events from dashboard[0m
+[0;34m======================================================================[0m
+[1;33m[INFO][0m Using admin endpoint for full event retrieval
+[0;32m[PASS][0m Connected to dashboard API
+[1;33m[INFO][0m Found 0 calendar events in response
+
+
+[0;34m======================================================================[0m
+[0;34mStep 2: Filtering calendar.* events[0m
+[0;34m======================================================================[0m
+[0;31m[FAIL][0m No calendar events found
+
+Troubleshooting:
+  1. Run golden_flow.sh first to generate events
+  2. Check if CLERK_JWT is valid
+  3. Verify gateway connectivity
+
+--------------------------------------------------------------------------------
+Completed: 2026-01-11 00:37:32
+Status: FAILED (exit code: 1)
+================================================================================
+
+
+================================================================================
+                              TEST SUMMARY
+================================================================================
+Total Tests: 6
+Passed: 0
+Failed: 6
+
+Failed Tests: Golden Flow Test Permissions Test Import Test Bidirectional Test Negative Test Dashboard Verification Test
+
+Results saved to: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/test-results/calendar-test-results.txt
+Completed: 2026-01-11 00:37:32 PST
+================================================================================
+

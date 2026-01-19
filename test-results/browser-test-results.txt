@@ -1,0 +1,276 @@
+================================================================================
+                    ORION BROWSER TEST HARNESS - COMPREHENSIVE RESULTS
+================================================================================
+Timestamp: 2026-01-11 00:36:22 PST
+Test Run ID: browser-tests-browser-tests-20260111003622
+Environment:
+  - GATEWAY_URL: http://127.0.0.1:8787
+  - ADMIN_API_KEY: dev-admin-key-12345
+  - CLERK_JWT: NOT SET (required)
+================================================================================
+
+================================================================================
+                              TEST 1: golden_flow.sh
+================================================================================
+Status: FAILED
+Exit Code: 1
+
+Output:
+--------
+(No output - script exited immediately)
+
+Failure Analysis:
+-----------------
+The test requires CLERK_JWT environment variable which was not set.
+The script checks for this variable at startup and exits if missing.
+
+Relevant Code Section (lines 20-35):
+-------------------------------------
+    20	echo "========================================"
+    21	echo "Gateway URL: $GATEWAY_URL"
+    22	echo "Trace ID: $TRACE_ID"
+    23	echo "Timestamp: $TIMESTAMP"
+    24	echo ""
+    25	
+    26	# Check prerequisites
+    27	if [ -z "$CLERK_JWT" ]; then           <-- FAILURE POINT
+    28	    echo "ERROR: CLERK_JWT environment variable not set"
+    29	    echo "Please set: export CLERK_JWT='your-jwt-token'"
+    30	    exit 1
+    31	fi
+    32	
+    33	# Array to store event IDs
+    34	declare -a EVENT_IDS
+    35
+
+================================================================================
+                           TEST 2: test_navigation.sh
+================================================================================
+Status: FAILED
+Exit Code: 1
+
+Output:
+--------
+========================================
+Browser Navigation Test
+========================================
+Gateway URL: http://127.0.0.1:8787
+Trace ID: browser-nav-20260111003522
+
+ERROR: CLERK_JWT environment variable not set
+
+Failure Analysis:
+-----------------
+The test requires CLERK_JWT environment variable for authentication.
+CLERK_JWT is used in Authorization Bearer header for API calls.
+
+Relevant Code Section (lines 20-35):
+-------------------------------------
+    20	echo "Trace ID: $TRACE_ID"
+    21	echo ""
+    22	
+    23	# Check prerequisites
+    24	if [ -z "$CLERK_JWT" ]; then           <-- FAILURE POINT
+    25	    echo "ERROR: CLERK_JWT environment variable not set"
+    26	    exit 1
+    27	fi
+    28	
+    29	# Event counter
+    30	EVENT_COUNT=0
+    31	
+    32	emit_event() {
+    33	    local event_type="$1"
+    34	    local payload="$2"
+    35	    local description="$3"
+
+================================================================================
+                              TEST 3: test_tabs.sh
+================================================================================
+Status: FAILED
+Exit Code: 1
+
+Output:
+--------
+========================================
+Browser Tab Behavior Test
+========================================
+Gateway URL: http://127.0.0.1:8787
+Trace ID: browser-tabs-20260111003523
+
+ERROR: CLERK_JWT environment variable not set
+
+Failure Analysis:
+-----------------
+The test requires CLERK_JWT environment variable for authentication.
+
+Relevant Code Section (lines 20-35):
+-------------------------------------
+    20	echo ""
+    21	
+    22	# Check prerequisites
+    23	if [ -z "$CLERK_JWT" ]; then           <-- FAILURE POINT
+    24	    echo "ERROR: CLERK_JWT environment variable not set"
+    25	    exit 1
+    26	fi
+    27	
+    28	emit_event() {
+    29	    local event_type="$1"
+    30	    local payload="$2"
+    31	    local description="$3"
+    32	
+    33	    echo ">>> Emitting: $event_type ($description)"
+    34	
+    35	    local response
+
+================================================================================
+                         TEST 4: test_offline_buffer.sh
+================================================================================
+Status: FAILED
+Exit Code: 1
+
+Output:
+--------
+========================================
+Browser Offline Buffer Test
+========================================
+Gateway URL: http://127.0.0.1:8787
+Trace ID: browser-offline-20260111003524
+
+ERROR: CLERK_JWT environment variable not set
+
+Failure Analysis:
+-----------------
+The test requires CLERK_JWT environment variable for authentication.
+
+Relevant Code Section (lines 20-35):
+-------------------------------------
+    20	echo "Trace ID: $TRACE_ID"
+    21	echo ""
+    22	
+    23	# Check prerequisites
+    24	if [ -z "$CLERK_JWT" ]; then           <-- FAILURE POINT
+    25	    echo "ERROR: CLERK_JWT environment variable not set"
+    26	    exit 1
+    27	fi
+    28	
+    29	# ==========================================
+    30	# Manual Test Instructions
+    31	# ==========================================
+    32	echo "========================================"
+    33	echo "MANUAL TEST INSTRUCTIONS"
+    34	echo "========================================"
+    35	echo ""
+
+================================================================================
+                        TEST 5: test_sensitive_input.sh
+================================================================================
+Status: FAILED
+Exit Code: 1
+
+Output:
+--------
+========================================
+Sensitive Input Safety Test
+========================================
+Gateway URL: http://127.0.0.1:8787
+Trace ID: browser-sensitive-20260111003525
+
+CRITICAL: This test verifies that sensitive data
+is NEVER included in event payloads.
+
+ERROR: CLERK_JWT environment variable not set
+
+Failure Analysis:
+-----------------
+The test requires CLERK_JWT environment variable for authentication.
+
+Relevant Code Section (lines 25-42):
+-------------------------------------
+    25	echo "CRITICAL: This test verifies that sensitive data"
+    26	echo "is NEVER included in event payloads."
+    27	echo ""
+    28	
+    29	# Check prerequisites
+    30	if [ -z "$CLERK_JWT" ]; then           <-- FAILURE POINT
+    31	    echo "ERROR: CLERK_JWT environment variable not set"
+    32	    exit 1
+    33	fi
+    34	
+    35	# ==========================================
+    36	# Emit Safe Sensitive Input Detection Event
+    37	# ==========================================
+    38	echo "----------------------------------------"
+    39	echo "Test 1: Emit Sensitive Input Detection"
+    40	echo "----------------------------------------"
+    41	echo ""
+    42	echo "Emitting browser.sensitive_input_detected event..."
+
+================================================================================
+                        TEST 6: verify_in_dashboard.sh
+================================================================================
+Status: FAILED
+Exit Code: 1
+
+Output:
+--------
+========================================
+Dashboard Verification - Browser Events
+========================================
+Admin URL: http://127.0.0.1:8787/admin
+Trace ID: browser-test-20260111
+
+ERROR: CLERK_JWT environment variable not set
+
+Failure Analysis:
+-----------------
+The test requires CLERK_JWT environment variable for authentication.
+
+Relevant Code Section (lines 22-38):
+-------------------------------------
+    22	
+    23	# Check prerequisites
+    24	if [ -z "$CLERK_JWT" ]; then           <-- FAILURE POINT
+    25	    echo "ERROR: CLERK_JWT environment variable not set"
+    26	    exit 1
+    27	fi
+    28	
+    29	# Counters for pass/fail
+    30	PASS_COUNT=0
+    31	FAIL_COUNT=0
+    32	WARN_COUNT=0
+    33	
+    34	check_pass() {
+    35	    echo "  [PASS] $1"
+    36	    ((PASS_COUNT++))
+    37	}
+    38
+
+================================================================================
+                                  SUMMARY
+================================================================================
+Total Tests Run: 6
+Passed: 0
+Failed: 6
+Pass Rate: 0%
+
+FAILURE SUMMARY:
+----------------
+All 6 tests failed with the same root cause:
+  - Missing CLERK_JWT environment variable
+  
+The CLERK_JWT is required for Bearer token authentication when making
+API calls to the Orion Gateway.
+
+TO FIX:
+-------
+Set the CLERK_JWT environment variable before running tests:
+
+  export CLERK_JWT='your-clerk-jwt-token'
+  export GATEWAY_URL=http://127.0.0.1:8787
+  export ADMIN_API_KEY=dev-admin-key-12345
+
+Then re-run the browser tests.
+
+================================================================================
+                              END OF TEST REPORT
+================================================================================

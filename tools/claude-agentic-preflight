@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Claude Code Agentic Wrapper with Preflight Context Injection
+# Window 15: Injects ecosystem docs + repo indexes + symbols before user request
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPOS_DIR="${SCRIPT_DIR}/../repos"
+PROMPT_FILE="${SCRIPT_DIR}/agentic_prompt.txt"
+
+# Detect current repo from working directory
+detect_repo() {
+    local cwd="$PWD"
+    if [[ "$cwd" == *"/repos/"* ]]; then
+        # Extract repo name from path
+        echo "$cwd" | sed -n 's|.*/repos/\([^/]*\).*|\1|p'
+    else
+        echo ""
+    fi
+}
+
+# Load file content if exists
+load_file() {
+    local path="$1"
+    if [[ -f "$path" ]]; then
+        cat "$path"
+    else
+        echo "(not found: $path)"
+    fi
+}
+
+# Build preflight context
+build_preflight_context() {
+    local repo="$1"
+    local context=""
+
+    # === PREFLIGHT QUERY 0: Ecosystem Docs ===
+    context+="=== ECOSYSTEM CONTEXT ===
+
+--- SYSTEM_MAP.md ---
+$(load_file "${REPOS_DIR}/ecosystem-docs/SYSTEM_MAP.md")
+
+--- CONTRACTS.md (excerpt) ---
+$(head -100 "${REPOS_DIR}/ecosystem-docs/CONTRACTS.md" 2>/dev/null || echo "(not found)")
+
+--- GATEWAY_API.md (excerpt) ---
+$(head -80 "${REPOS_DIR}/ecosystem-docs/GATEWAY_API.md" 2>/dev/null || echo "(not found)")
+
+"
+
+    # === PREFLIGHT QUERY A: Repo Index ===
+    if [[ -n "$repo" ]] && [[ -f "${REPOS_DIR}/${repo}/.rag/repo_index.json" ]]; then
+        context+="
+=== REPO INDEX: ${repo} ===
+$(cat "${REPOS_DIR}/${repo}/.rag/repo_index.json")
+
+"
+    fi
+
+    # === PREFLIGHT QUERY B: Symbols (excerpt) ===
+    if [[ -n "$repo" ]] && [[ -f "${REPOS_DIR}/${repo}/.rag/symbols.json" ]]; then
+        context+="
+=== SYMBOLS (top 100): ${repo} ===
+$(head -200 "${REPOS_DIR}/${repo}/.rag/symbols.json" 2>/dev/null | head -100)
+...
+
+"
+    fi
+
+    echo "$context"
+}
+
+# Main
+main() {
+    if [[ ! -f "$PROMPT_FILE" ]]; then
+        echo "Missing agentic prompt: $PROMPT_FILE" >&2
+        exit 1
+    fi
+
+    # Collect all args
+    local msg="$*"
+
+    # Check for /agentic trigger
+    if echo "$msg" | grep -q "/agentic"; then
+        # Remove /agentic from message
+        local cleaned
+        cleaned="$(echo "$msg" | sed 's/\/agentic//g' | sed 's/  */ /g')"
+
+        # Detect current repo
+        local repo
+        repo="$(detect_repo)"
+
+        # Build full prompt
+        local protocol
+        protocol="$(cat "$PROMPT_FILE")"
+
+        local preflight
+        preflight="$(build_preflight_context "$repo")"
+
+        local full_prompt="${preflight}
+
+=== AGENTIC PROTOCOL ===
+${protocol}
+
+=== USER REQUEST ===
+${cleaned}"
+
+        # Execute claude with full context
+        exec claude "$full_prompt"
+    else
+        # Pass through to regular claude
+        exec claude "$@"
+    fi
+}
+
+main "$@"

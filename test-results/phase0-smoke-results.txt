@@ -1,0 +1,117 @@
+================================================================================
+ORION GATEWAY PHASE 0 SMOKE TEST RESULTS
+================================================================================
+
+Timestamp: 2026-01-11 00:36:01 PST
+Test Script: smoke_dashboard_gateway.sh
+Location: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase0-smoke/smoke_dashboard_gateway.sh
+
+Environment Variables:
+  GATEWAY_URL: http://127.0.0.1:8787
+  CLERK_JWT: [REDACTED - dev-admin-key-12345]
+
+================================================================================
+TEST EXECUTION OUTPUT
+================================================================================
+
+== Smoke: Health ==
+OK
+== Smoke: Consent ==
+OK
+== Smoke: Ingest a test event ==
+jq: parse error: Invalid numeric literal at line 1, column 6
+
+================================================================================
+TEST SUMMARY
+================================================================================
+
+Exit Code: 5
+Status: TESTS FAILED
+
+================================================================================
+FAILURE ANALYSIS
+================================================================================
+
+The test failed at: 'Smoke: Ingest a test event'
+
+Root Cause: The gateway returned 'Error: Bad JWT' because the provided
+ADMIN_API_KEY (dev-admin-key-12345) is not a valid Clerk JWT token.
+
+The ingest endpoint requires a properly signed Clerk JWT for authentication.
+
+Diagnostic curl response:
+---
+Error: Bad JWT
+    at parseJwt (file:///Users/tonyakihlstadius/Documents/Orion/Orion%20Codebase%20RAG/repos/edge-gateway-worker/src/auth/clerk.ts:31:33)
+    at verifyClerkJWT (file:///Users/tonyakihlstadius/Documents/Orion/Orion%20Codebase%20RAG/repos/edge-gateway-worker/src/auth/clerk.ts:56:56)
+    at handleEventsIngest (file:///Users/tonyakihlstadius/Documents/Orion/Orion%20Codebase%20RAG/repos/edge-gateway-worker/src/index.ts:268:29)
+    at async jsonError (file:///Users/tonyakihlstadius/Documents/Orion/Orion%20Codebase%20RAG/repos/edge-gateway-worker/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts:22:10)
+    at async drainBody (file:///Users/tonyakihlstadius/Documents/Orion/Orion%20Codebase%20RAG/repos/edge-gateway-worker/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts:5:10)
+---
+
+
+================================================================================
+FAILED TEST CODE SECTIONS
+================================================================================
+
+File: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase0-smoke/smoke_dashboard_gateway.sh
+
+Lines 26-54 (Event Ingestion Test - FAILED):
+---
+    26	
+    27	echo "== Smoke: Ingest a test event =="
+    28	EVENT_ID="$(uuid)"
+    29	TS="$(now)"
+    30	TRACE="suite-smoke-$(date +%Y%m%d)"
+    31	
+    32	BODY="$(jq -n \
+    33	  --arg eid "$EVENT_ID" \
+    34	  --arg tr "$TRACE" \
+    35	  --argjson ts "$TS" \
+    36	  '{
+    37	    eventId:$eid,
+    38	    sourceApp:"dashboard",
+    39	    eventType:"system.smoke_test",
+    40	    timestampMs:$ts,
+    41	    privacyScope:"private",
+    42	    consentVersion:"current",
+    43	    idempotencyKey:$eid,
+    44	    traceId:$tr,
+    45	    payload:{note:"dashboard+gateway smoke"}
+    46	  }'
+    47	)"
+    48	
+    49	curl -sS "${GATEWAY_URL%/}/v1/events/ingest" \
+    50	  -H "Authorization: Bearer $CLERK_JWT" \
+    51	  -H "Content-Type: application/json" \
+    52	  --data-binary "$BODY" | jq -e . >/dev/null
+    53	
+    54	echo "Event ingested: $EVENT_ID"
+---
+
+The failure occurs at line 48-51 where curl calls the /v1/events/ingest endpoint.
+The gateway's JWT verification (clerk.ts:31) rejects the non-JWT token.
+
+Lines 55-60 (Event List Test - NOT REACHED):
+---
+    55	mkdir -p /tmp/orion_spine
+    56	echo "$EVENT_ID" > /tmp/orion_spine/smoke_eventId.txt
+    57	
+    58	echo "== Smoke: List events (latest) =="
+    59	curl -sS "${GATEWAY_URL%/}/v1/events/list?limit=5" \
+    60	  -H "Authorization: Bearer $CLERK_JWT" \
+---
+
+================================================================================
+RECOMMENDATIONS
+================================================================================
+
+1. Obtain a valid Clerk JWT token for testing
+2. Set CLERK_JWT environment variable to the valid JWT
+3. Re-run the smoke tests
+
+Example:
+  export CLERK_JWT='eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...'
+  export GATEWAY_URL='http://127.0.0.1:8787'
+  bash smoke_dashboard_gateway.sh
+

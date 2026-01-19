@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Helper to invoke @agentic without quoting
+# Usage: agentic implement receipt upload outbox flow
+#        agentic --all add consent endpoints and wire dashboard
+claude "@agentic $*"

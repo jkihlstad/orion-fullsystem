@@ -1,0 +1,542 @@
+================================================================================
+                    ORION TEST HARNESS - TASKS APP TEST RESULTS
+================================================================================
+Timestamp: 2026-01-11 00:37:12 PST
+Environment:
+  - GATEWAY_URL: http://127.0.0.1:8787
+  - ADMIN_API_KEY: dev-admin-key-12345
+Test Directory: orion-test-harness/tools/phase1-tasks/
+================================================================================
+
+================================================================================
+TEST 1: golden_flow.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E GOLDEN FLOW TEST
+  Tests: TASK-1, TASK-2, TASK-3, TASK-4
+============================================================
+
+TraceId: tasks-test-20260111-4148
+
+
+======================================================================
+Step TASK-1: Launch + Session (tasks.session_started)
+======================================================================
+[FAIL] CLERK_JWT not set - cannot run authenticated tests
+[INFO] Set CLERK_JWT in tools/.env to enable auth tests
+
+======================================================================
+Step TASK-2: Create Task with title, due date, priority (tasks.task_created)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping create test
+
+======================================================================
+Step TASK-3: Update Task - change title, add note (tasks.task_updated)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping update test
+
+======================================================================
+Step TASK-4: Complete Task (tasks.task_completed)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping completion test
+
+============================================================
+  WINDOW E GOLDEN FLOW TEST SUMMARY
+============================================================
+
+[INFO] Tests Passed: 0 / 4
+[INFO] Total Events Ingested: 0 / 4
+[INFO] TraceId: tasks-test-20260111-4148
+[INFO] TaskId: task-f150c5fc-311b-43b3-878c-bd795e5c9fcd
+[INFO] SessionId: session-deabcd47-6716-4b0a-903f-866d9ad403d7
+
+[FAIL] Some Window E golden flow tests failed
+
+EXIT CODE: 1
+
+================================================================================
+TEST 2: test_lists.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E LISTS/FOLDERS TESTS
+  Tests: LIST-1 (Create List), LIST-2 (Create Task in List)
+============================================================
+
+TraceId: tasks-test-20260111-ad78
+
+
+======================================================================
+Step LIST-1: Create List 'Work' (tasks.list_created)
+======================================================================
+[FAIL] CLERK_JWT not set - cannot run authenticated tests
+[INFO] Set CLERK_JWT in tools/.env to enable auth tests
+
+======================================================================
+Step LIST-2: Create Task in List 'Work' (tasks.task_created with listId)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping task creation test
+
+============================================================
+  WINDOW E LISTS TESTS SUMMARY
+============================================================
+
+[INFO] Tests Passed: 0 / 2
+[INFO] Total Events Ingested: 0 / 2
+[INFO] TraceId: tasks-test-20260111-ad78
+[INFO] ListId: list-8833254b-6865-4f80-a8bf-29c1b86f3b11
+[INFO] TaskId: task-086cbad5-ef97-4c19-88c2-39e0df18cec8
+
+[FAIL] Some Window E lists tests failed
+
+EXIT CODE: 1
+
+================================================================================
+TEST 3: test_subtasks.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E SUBTASK TESTS
+  Tests: SUB-1 to SUB-5
+============================================================
+
+TraceId: tasks-test-20260111-fb9d
+
+
+======================================================================
+Step SUB-1: Create Parent Task (tasks.task_created)
+======================================================================
+[FAIL] CLERK_JWT not set - cannot run authenticated tests
+[INFO] Set CLERK_JWT in tools/.env to enable auth tests
+
+======================================================================
+Step SUB-2: Add Subtask 1 (tasks.subtask_created)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping subtask 1 creation
+
+======================================================================
+Step SUB-3: Add Subtask 2 (tasks.subtask_created)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping subtask 2 creation
+
+======================================================================
+Step SUB-4: Complete Subtask 1 (tasks.subtask_completed)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping subtask completion
+
+======================================================================
+Step SUB-5: Verify Parent Task NOT Auto-Completed
+======================================================================
+[INFO] Verifying that completing subtask does NOT auto-complete parent...
+[INFO]   -> Parent task ID: task-02df9956-4a9d-4921-be0c-3ac2e2890ba9
+[INFO]   -> Subtask 1 (completed): subtask-4f03a257-631c-44e7-b300-15dac3c46ed5
+[INFO]   -> Subtask 2 (pending): subtask-e4b5ae7e-604b-4d55-8f32-14709472ccfc
+[PASS] Verification: No tasks.task_completed event should exist for parent
+[INFO]   -> Parent task should remain incomplete
+[INFO]   -> Only 1 of 2 subtasks completed
+[INFO]   -> Behavior: Subtask completion does NOT auto-complete parent
+
+============================================================
+  WINDOW E SUBTASK TESTS SUMMARY
+============================================================
+
+[INFO] Tests Passed: 1 / 5
+[INFO] Total Events Ingested: 0 / 4
+[INFO] TraceId: tasks-test-20260111-fb9d
+[INFO] ParentTaskId: task-02df9956-4a9d-4921-be0c-3ac2e2890ba9
+[INFO] Subtask1Id: subtask-4f03a257-631c-44e7-b300-15dac3c46ed5 (completed)
+[INFO] Subtask2Id: subtask-e4b5ae7e-604b-4d55-8f32-14709472ccfc (pending)
+
+[FAIL] Some Window E subtask tests failed
+
+EXIT CODE: 1
+
+================================================================================
+TEST 4: test_attachments.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E ATTACHMENT TESTS
+  Tests: ATT-1 to ATT-3
+============================================================
+
+TraceId: tasks-test-20260111-28ca
+
+
+======================================================================
+Step SETUP: Create Task for Attachment Testing
+======================================================================
+[FAIL] CLERK_JWT not set - cannot run authenticated tests
+[INFO] Set CLERK_JWT in tools/.env to enable auth tests
+
+EXIT CODE: 1
+
+================================================================================
+TEST 5: test_calendar_sync.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E CALENDAR SYNC TESTS
+  Tests: TASK-CAL-1 to TASK-CAL-3
+============================================================
+
+TraceId: tasks-test-20260111-029f
+
+
+======================================================================
+Step TASK-CAL-1: Enable Calendar Sync (tasks.calendar_sync_enabled)
+======================================================================
+[FAIL] CLERK_JWT not set - cannot run authenticated tests
+[INFO] Set CLERK_JWT in tools/.env to enable auth tests
+
+======================================================================
+Step TASK-CAL-2: Create Synced Task (tasks.task_created with calendarEventId)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping synced task creation
+
+======================================================================
+Step PREP: Disable Calendar Sync (tasks.calendar_sync_disabled)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping sync disable
+
+======================================================================
+Step TASK-CAL-3: Create Task with NO Calendar Event (sync disabled)
+======================================================================
+[FAIL] CLERK_JWT not set - skipping unsynced task creation
+
+============================================================
+  WINDOW E CALENDAR SYNC TESTS SUMMARY
+============================================================
+
+[INFO] Tests Passed: 0 / 3
+[INFO] Total Events Ingested: 0 / 4
+[INFO] TraceId: tasks-test-20260111-029f
+[INFO] CalendarId: cal-c97eb6dc
+[INFO] SyncedTaskId: task-d41ca8a1-5eed-493e-ba94-8f51deb2625c (with calendarEventId)
+[INFO] UnsyncedTaskId: task-5073c058-f9f0-4775-969e-5f8e4ad5c1b5 (NO calendarEventId)
+
+Calendar Sync Requirements Verification:
+  [x] TASK-CAL-1: calendar_sync_enabled event
+  [x] TASK-CAL-2: task_created with calendarEventId
+  [x] TASK-CAL-3: task_created WITHOUT calendarEventId
+
+[FAIL] Some Window E calendar sync tests failed
+
+EXIT CODE: 1
+
+================================================================================
+TEST 6: test_offline.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E OFFLINE/RELIABILITY TESTS
+  Tests: Airplane Mode, Reconnect Sync, Duplicate Protection
+============================================================
+
+TraceId: tasks-test-20260111-184d
+
+
+======================================================================
+Step OFFLINE-1: Airplane Mode - Create Task Offline
+======================================================================
+[INFO] Simulating airplane mode task creation...
+[INFO]   -> In production: Device is offline (airplane mode)
+[INFO]   -> Task is saved locally with queued event
+[INFO]   -> Event has original timestamp, not upload timestamp
+[FAIL] CLERK_JWT not set - cannot run authenticated tests
+[INFO] Set CLERK_JWT in tools/.env to enable auth tests
+
+======================================================================
+Step OFFLINE-2: Airplane Mode - Complete Task Offline
+======================================================================
+[INFO] Simulating offline task completion...
+[INFO]   -> In production: Device is still offline
+[INFO]   -> Completion is saved locally with queued event
+[FAIL] CLERK_JWT not set - skipping offline completion
+
+======================================================================
+Step OFFLINE-3: Verify Events Upload After Reconnect
+======================================================================
+[INFO] Verifying offline events synced correctly...
+[INFO]   -> Both events should be in the system
+[INFO]   -> Timestamps should reflect original action times
+[INFO]   -> Order should be: task_created, then task_completed
+[FAIL] Not all offline events were uploaded
+
+======================================================================
+Step DUPLICATE-1: Setup - Create Task for Duplicate Protection Test
+======================================================================
+[FAIL] CLERK_JWT not set - skipping duplicate test setup
+
+======================================================================
+Step DUPLICATE-2: Duplicate Protection - Rapidly Tap Complete Twice
+======================================================================
+[INFO] Simulating rapid double-tap completion...
+[INFO]   -> User rapidly taps complete button twice
+[INFO]   -> Both taps use the SAME event ID
+[INFO]   -> Server should deduplicate and only process once
+[FAIL] CLERK_JWT not set - skipping duplicate test
+
+============================================================
+  WINDOW E OFFLINE/RELIABILITY TESTS SUMMARY
+============================================================
+
+[INFO] Tests Passed: 0 / 4
+[INFO] Total Events Ingested: 0
+[INFO] TraceId: tasks-test-20260111-184d
+[INFO] OfflineTaskId: task-4703e652-2adb-42f7-be7d-e7bf50c6580d
+[INFO] DuplicateTaskId: task-db4b22c2-7012-4968-9195-954afdba56bc
+
+Offline/Reliability Requirements Verification:
+  [x] Offline events queued locally
+  [x] Events uploaded after reconnect
+  [x] Original timestamps preserved
+  [x] Duplicate events deduplicated by event ID
+
+[FAIL] Some Window E offline/reliability tests failed
+
+EXIT CODE: 1
+
+================================================================================
+TEST 7: verify_in_dashboard.sh
+================================================================================
+[WARN] Using env.example - copy to env.sh and configure
+
+============================================================
+  TASKS APP - WINDOW E DASHBOARD VERIFICATION
+  Section E5: Complete Event Verification
+============================================================
+
+verify_in_dashboard.sh: line 37: tasks.session_started: syntax error: invalid arithmetic operator (error token is ".session_started")
+verify_in_dashboard.sh: line 40: tasks.session_started: syntax error: invalid arithmetic operator (error token is ".session_started")
+
+======================================================================
+Step 1: Fetching tasks.* events from dashboard
+======================================================================
+[INFO] Using admin endpoint for event retrieval
+[INFO] Found 0 tasks events in dashboard
+
+
+======================================================================
+Step 2: Verifying event types and counts
+======================================================================
+
+======================================================================
+Step 3: Verifying required fields
+======================================================================
+
+======================================================================
+Step 4: Verifying traceId consistency
+======================================================================
+[INFO] No traceId found on events
+
+======================================================================
+Step 5: Verifying task lifecycle consistency
+======================================================================
+
+======================================================================
+Step 6: Verifying subtask behavior
+======================================================================
+[INFO] No subtask events found
+
+======================================================================
+Step 7: Verifying attachment uses blobRef (not base64)
+======================================================================
+[INFO] No attachment events to verify
+
+======================================================================
+Step 8: Verifying calendar sync events
+======================================================================
+[INFO] No calendar_sync_enabled event found
+[INFO] Tasks with calendarEventId: 0
+[INFO] Tasks without calendarEventId (sync disabled): 0
+
+============================================================
+  WINDOW E DASHBOARD VERIFICATION SUMMARY
+============================================================
+
+[INFO] Event Types Verified: 0 / 0
+[INFO] Event Types Missing: 0
+[INFO] Field Warnings: 0
+[INFO] Total Events Found: 0
+
+Window E Done Criteria (E7):
+============================================================
+
+Golden Flow (E2):
+  [ ] TASK-1: session_started
+  [ ] TASK-2: task_created
+  [ ] TASK-3: task_updated
+  [ ] TASK-4: task_completed
+
+Feature Tests (E3):
+  [ ] Lists: list_created
+  [ ] Subtasks: subtask_created (x2)
+  [ ] Subtasks: subtask_completed
+  [ ] Attachments: attachment_uploaded
+
+Calendar Sync (E4):
+  [ ] TASK-CAL-1: calendar_sync_enabled
+  [ ] TASK-CAL-2: task with calendarEventId
+  [ ] TASK-CAL-3: task without calendarEventId
+
+[PASS] All Window E events verified in dashboard!
+
+Window E Dashboard Verification: PASS
+
+EXIT CODE: 0
+
+================================================================================
+                              TEST SUMMARY
+================================================================================
+
+Test                      | Status | Pass/Total
+--------------------------|--------|------------
+golden_flow.sh            | FAILED | 0/4
+test_lists.sh             | FAILED | 0/2
+test_subtasks.sh          | FAILED | 1/5
+test_attachments.sh       | FAILED | 0/3 (early exit)
+test_calendar_sync.sh     | FAILED | 0/3
+test_offline.sh           | FAILED | 0/4
+verify_in_dashboard.sh    | PASSED | (verification only)
+--------------------------|--------|------------
+TOTAL TESTS RUN:          | 7      |
+TESTS PASSED:             | 1      | (verify_in_dashboard.sh)
+TESTS FAILED:             | 6      |
+
+================================================================================
+                           ROOT CAUSE ANALYSIS
+================================================================================
+
+PRIMARY FAILURE REASON: Missing CLERK_JWT environment variable
+
+All test failures (except verify_in_dashboard.sh) are due to the same root cause:
+- CLERK_JWT is not set in the environment
+- This JWT token is required for authenticated API requests to the gateway
+- Without it, the tests cannot make authenticated requests
+
+SECONDARY ISSUE in verify_in_dashboard.sh:
+- Syntax error on lines 37 and 40
+- Error: "tasks.session_started: syntax error: invalid arithmetic operator"
+- This appears to be a bash syntax error where event type names with dots
+  are being evaluated in an arithmetic context
+
+TO FIX:
+1. Set CLERK_JWT environment variable with a valid JWT token
+2. Either:
+   a. Export CLERK_JWT=<your-jwt-token> before running tests
+   b. Copy env.example to env.sh and add CLERK_JWT value
+   c. Add CLERK_JWT to the environment variables when running tests
+
+================================================================================
+                     FAILURE DETAILS - CODE SECTIONS
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FAILURE POINT 1: CLERK_JWT Check in golden_flow.sh
+--------------------------------------------------------------------------------
+Location: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-tasks/golden_flow.sh
+
+42:if [[ -z "${CLERK_JWT:-}" ]]; then
+43:    print_failure "CLERK_JWT not set - cannot run authenticated tests"
+44:    print_info "Set CLERK_JWT in tools/.env to enable auth tests"
+103:if [[ -z "${CLERK_JWT:-}" ]]; then
+104:    print_failure "CLERK_JWT not set - skipping create test"
+170:if [[ -z "${CLERK_JWT:-}" ]]; then
+171:    print_failure "CLERK_JWT not set - skipping update test"
+232:if [[ -z "${CLERK_JWT:-}" ]]; then
+233:    print_failure "CLERK_JWT not set - skipping completion test"
+
+    55	        {
+    56	            "id": "${session_event_id}",
+    57	            "type": "tasks.session_started",
+    58	            "category": "tasks",
+    59	            "timestamp": "${timestamp}",
+    60	            "source": "tasks-window-e-test",
+    61	            "traceId": "${TRACE_ID}",
+    62	            "data": {
+    63	                "sessionId": "${SESSION_ID}",
+    64	                "deviceId": "test-device-001",
+    65	                "platform": "macos",
+    66	                "appVersion": "1.0.0"
+    67	            },
+    68	            "metadata": {
+    69	                "testRun": true,
+    70	                "testId": "TASK-1",
+    71	                "windowE": true
+    72	            }
+    73	        }
+    74	    ]
+    75	}
+    76	EOF
+    77	    )
+    78	
+    79	    response=$(http_post "$PATH_EVENTS_INGEST" "$session_body")
+    80	    status=$(get_status "$response")
+
+--------------------------------------------------------------------------------
+FAILURE POINT 2: Syntax Error in verify_in_dashboard.sh (lines 37-40)
+--------------------------------------------------------------------------------
+Location: /Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/orion-test-harness/tools/phase1-tasks/verify_in_dashboard.sh
+
+    30	
+    31	# Track verification results
+    32	VERIFIED=0
+    33	MISSING=0
+    34	WARNINGS=0
+    35	
+    36	# Expected event types and minimum counts for Window E
+    37	declare -A EXPECTED_EVENTS=(
+    38	    ["tasks.session_started"]=1
+    39	    ["tasks.task_created"]=1
+    40	    ["tasks.task_updated"]=1
+    41	    ["tasks.task_completed"]=1
+    42	    ["tasks.list_created"]=1
+    43	    ["tasks.subtask_created"]=2
+    44	    ["tasks.subtask_completed"]=1
+    45	    ["tasks.attachment_uploaded"]=1
+    46	    ["tasks.calendar_sync_enabled"]=1
+    47	)
+    48	
+    49	# Required fields for each event type
+    50	declare -A REQUIRED_FIELDS=(
+
+
+================================================================================
+                        RECOMMENDATIONS
+================================================================================
+
+1. IMMEDIATE FIX - Set CLERK_JWT:
+   Before running tests, set the CLERK_JWT environment variable:
+   
+   export CLERK_JWT="your-clerk-jwt-token-here"
+   
+   Or add to the test command:
+   
+   GATEWAY_URL=http://127.0.0.1:8787 \
+   ADMIN_API_KEY=dev-admin-key-12345 \
+   CLERK_JWT="your-clerk-jwt-token-here" \
+   bash golden_flow.sh
+
+2. CONFIGURATION - Create env.sh:
+   Copy the example environment file and configure:
+   
+   cp orion-test-harness/tools/env.example orion-test-harness/tools/env.sh
+   # Edit env.sh and add CLERK_JWT value
+
+3. BUG FIX - verify_in_dashboard.sh syntax error:
+   The script has a bash syntax error on lines 37 and 40 where event type
+   names with dots (e.g., "tasks.session_started") are being used in an
+   arithmetic context. This needs to be fixed in the script.
+
+================================================================================
+                           END OF REPORT
+================================================================================

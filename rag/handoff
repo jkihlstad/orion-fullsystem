@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# =============================================================================
+# Handoff Helper - Creates cross-repo handoff files
+# Usage:
+#   handoff suite-contracts "Add eventType finance.receipt_uploaded to registry"
+#   handoff edge-gateway-worker "Add /v1/events/mine endpoint"
+# =============================================================================
+
+TARGET_REPO="${1:-}"
+TITLE="${2:-}"
+
+if [[ -z "$TARGET_REPO" || -z "$TITLE" ]]; then
+    echo "Usage: handoff <target-repo> \"<title>\"" >&2
+    echo "" >&2
+    echo "Examples:" >&2
+    echo "  handoff suite-contracts \"Add eventType finance.receipt_uploaded\"" >&2
+    echo "  handoff edge-gateway-worker \"Add /v1/events/mine endpoint\"" >&2
+    exit 1
+fi
+
+# Current repo root
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [[ -z "$ROOT" ]]; then
+    echo "Error: Not in a git repo. cd into a repo first." >&2
+    exit 1
+fi
+
+CURRENT_REPO="$(basename "$ROOT")"
+
+# Create handoffs directory
+mkdir -p "$ROOT/.rag/handoffs"
+
+# Generate timestamp and filename
+ts="$(date -u +"%Y-%m-%dT%H-%M-%SZ")"
+file="$ROOT/.rag/handoffs/${ts}__${TARGET_REPO}.md"
+
+# Create handoff file
+cat > "$file" <<EOF
+# HANDOFF → ${TARGET_REPO}
+
+**Title:** ${TITLE}
+**From:** ${CURRENT_REPO}
+**Created:** ${ts}
+
+## Why
+(Explain why this requires changes in ${TARGET_REPO}.)
+
+## Files to Change
+- [ ] \`path/to/file1.ts\`
+- [ ] \`path/to/file2.ts\`
+
+## Change Summary
+- (describe change 1)
+- (describe change 2)
+
+## Tests to Run
+\`\`\`bash
+npm test
+# or other test commands
+\`\`\`
+
+## Notes
+- (optional additional context)
+
+---
+
+### To Apply This Handoff
+
+1. Open the \`${TARGET_REPO}\` terminal
+2. Run:
+\`\`\`bash
+claude "/agentic --repo ${TARGET_REPO} implement the changes described in ${CURRENT_REPO}/.rag/handoffs/$(basename "$file")"
+\`\`\`
+EOF
+
+echo "Created handoff: $file"
+echo ""
+echo "Next steps:"
+echo "  1. Edit the file to add specific changes needed"
+echo "  2. Open '${TARGET_REPO}' terminal"
+echo "  3. Run:"
+echo "     claude \"/agentic --repo ${TARGET_REPO} implement changes from ${CURRENT_REPO}/.rag/handoffs/$(basename "$file")\""

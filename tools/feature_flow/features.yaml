@@ -1,0 +1,106 @@
+apps:
+  dashboard:
+    bundle_id: com.orion.dashboard
+    features:
+      app_opened:
+        type: launch
+        events: [dashboard.app_opened]
+      profile_write:
+        type: deeplink
+        url: "orion://dashboard/smoke/profile_write"
+        events: [dashboard.profile_written]
+      profile_read:
+        type: deeplink
+        url: "orion://dashboard/smoke/profile_read"
+        events: [dashboard.profile_read]
+
+  calendar:
+    bundle_id: com.orion.calendar
+    permissions:
+      - type: calendar
+        action: grant
+    features:
+      app_opened:
+        type: launch
+        events: [calendar.app_opened]
+      event_create:
+        type: deeplink
+        url: "orion://calendar/smoke/event_create"
+        params: {title: "CLI Test Event"}
+        events: [calendar.event_created]
+      event_sync:
+        type: deeplink
+        url: "orion://calendar/smoke/event_sync"
+        events: [calendar.sync_completed]
+
+  tasks:
+    bundle_id: com.orion.tasks
+    features:
+      app_opened:
+        type: launch
+        events: [tasks.app_opened]
+      task_create:
+        type: deeplink
+        url: "orion://tasks/smoke/task_create"
+        params: {title: "CLI Task"}
+        events: [tasks.task_created]
+      task_complete:
+        type: deeplink
+        url: "orion://tasks/smoke/task_complete"
+        params: {id: "LAST"}
+        events: [tasks.task_completed]
+
+  email:
+    bundle_id: com.orion.email
+    features:
+      app_opened:
+        type: launch
+        events: [email.app_opened]
+      inbox_add:
+        type: deeplink
+        url: "orion://email/smoke/inbox_add"
+        params: {from: "test@example.com", subject: "CLI Test"}
+        events: [email.message_received]
+      message_read:
+        type: deeplink
+        url: "orion://email/smoke/message_action"
+        params: {action: "mark_read"}
+        events: [email.message_marked_read]
+
+  finance:
+    bundle_id: com.orion.finance
+    features:
+      app_opened:
+        type: launch
+        events: [finance.app_opened]
+      plaid_linked:
+        type: deeplink
+        url: "orion://finance/smoke/plaid_linked"
+        params: {institution: "Chase"}
+        events: [finance.plaid_item_linked]
+      transactions_import:
+        type: deeplink
+        url: "orion://finance/smoke/transactions_import"
+        params: {count: "10"}
+        events: [finance.transactions_imported]
+      subscriptions_scan:
+        type: deeplink
+        url: "orion://finance/smoke/subscriptions_scan"
+        events: [finance.subscriptions_detected]
+
+  browser:
+    bundle_id: com.orion.browser
+    features:
+      app_opened:
+        type: launch
+        events: [browser.app_opened]
+      page_view:
+        type: deeplink
+        url: "orion://browser/smoke/page_view"
+        params: {url: "https://example.com"}
+        events: [browser.page_viewed]
+      search:
+        type: deeplink
+        url: "orion://browser/smoke/search"
+        params: {q: "orion test"}
+        events: [browser.search_performed]

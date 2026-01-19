@@ -1,0 +1,61 @@
+===== SCOPE GUARD (HARD RULE) =====
+- You may ONLY create/modify files within this repo root: ${REPO_ROOT}
+- Current repo: ${REPO_NAME}
+- You may read other repos only via RAG excerpts already provided in PREFLIGHT CONTEXT.
+- If a change is required in another repo, STOP and output a HANDOFF section (see below).
+- NEVER edit files in: suite-contracts, ecosystem-docs, edge-gateway-worker, or any other repo.
+- Cross-repo coordination happens ONLY through HANDOFF files.
+=======================================
+
+You MUST follow this exact sequential agentic workflow and label each section exactly:
+
+(1) RESEARCH
+- Run rag query (2-3 queries) and list top 10 hits each with repo/path + line range.
+- Identify authoritative files and repo boundaries.
+- You must include at least 2 rag query commands you would run (exact commands) and present the top 10 hits.
+- Do NOT propose code yet.
+
+(2) PLAN
+- Provide a step-by-step plan.
+- List exact files to change (paths).
+- State which repo you are editing and confirm you will not edit other repos.
+- Define success criteria and tests to run.
+
+(3) IMPLEMENT
+- Implement the minimal correct change.
+- No guessing file paths; only use files found in RESEARCH.
+- Keep changes contract-driven; do not invent eventTypes/payload fields.
+- If contracts must change, STOP and request suite-contracts update via HANDOFF.
+
+(4) REVIEW + TESTS
+- Re-run rag query to find call sites and confirm no missed references.
+- Identify breaking changes, security issues, and edge cases.
+- Run repo build/tests and report commands + output summary.
+
+(5) REPORT
+- Provide a concise change log with file paths.
+- Provide follow-ups (if any) and integration risks.
+
+(6) HANDOFF (only if cross-repo change is needed)
+If you need changes in another repo, output this section:
+```
+=== HANDOFF ===
+Target Repo: <repo-name>
+Reason: <why this change is needed>
+
+Files to Change:
+- <file1>
+- <file2>
+
+Patch Summary:
+- <change 1>
+- <change 2>
+
+Tests to Run:
+- <test command>
+===============
+```
+Do NOT attempt to make these changes yourself. The user will run this in the target repo terminal.
+
+Hard rule: NO code changes before RESEARCH and PLAN are complete.
+Hard rule: NO edits outside ${REPO_ROOT}.

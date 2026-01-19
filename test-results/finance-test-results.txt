@@ -1,0 +1,321 @@
+================================================================================
+ORION FINANCE APP TEST RESULTS
+================================================================================
+Timestamp: 2026-01-11 00:35:53 PST
+Environment Variables:
+  GATEWAY_URL=http://127.0.0.1:8787
+  ADMIN_API_KEY=dev-admin-key-12345
+
+================================================================================
+TEST 1: golden_flow.sh
+================================================================================
+Exit Code: 7
+
+========================================
+Finance App Golden Flow Test
+========================================
+
+API URL:   http://localhost:3001/api/events
+App ID:    finance-app
+Trace ID:  finance-test-20260111
+Session:   session-D799C11A-7922-41EF-A451-386468A1770F
+
+
+--- FI-1: Session Started ---
+Emitting: finance.session_started
+  User begins finance app session
+
+Status: FAILED (Connection refused - backend service not running)
+
+================================================================================
+TEST 2: test_transactions.sh
+================================================================================
+Exit Code: 1
+
+========================================
+Transaction Sync Test
+========================================
+
+API URL:  http://localhost:3001/api/events
+Trace ID: txn-test-20260111003518
+
+--- Test 1: Emit transactions_sync_completed ---
+Emitting sync completed event...
+  Added: 45, Modified: 3, Removed: 1
+  Event ID: 
+  [PASS] transactions_sync_completed emitted
+
+Status: FAILED (Partial - some tests passed but overall exit code indicates failure)
+
+================================================================================
+TEST 3: test_plaid_link.sh
+================================================================================
+Exit Code: 7
+
+========================================
+Plaid Link Test
+========================================
+
+API URL:  http://localhost:3001/api/events
+Trace ID: plaid-test-20260111003520
+
+--- Test 1: Emit plaid_item_linked ---
+Emitting event with sandbox institution...
+
+Status: FAILED (Connection refused - backend service not running)
+
+================================================================================
+TEST 4: test_receipts.sh
+================================================================================
+Exit Code: 1
+
+========================================
+Receipt Scan Test
+========================================
+
+API URL:  http://localhost:3001/api/events
+Trace ID: receipt-test-20260111003521
+
+--- Test 1: Emit receipt_uploaded ---
+Uploading receipt image...
+  Receipt ID: receipt_1768120521
+  Blob Ref: gs://finance-receipts/test-user-receipt-001/receipt_1768120521.jpg
+  Event ID: 
+  [PASS] receipt_uploaded emitted
+
+Status: FAILED (Partial - some tests passed but overall exit code indicates failure)
+
+================================================================================
+TEST 5: verify_in_dashboard.sh
+================================================================================
+Exit Code: 1
+
+========================================
+Finance Dashboard Verification
+========================================
+
+API URL:       http://localhost:3001/api/events
+Dashboard URL: http://localhost:3000
+
+Fetching finance events...
+
+Found 0 finance events
+
+--- Event Type Verification ---
+  No finance.plaid_item_linked events found
+  [FAIL] finance.plaid_item_linked exists
+
+Status: FAILED (No finance events found - dashboard verification failed)
+
+================================================================================
+SUMMARY
+================================================================================
+Total Tests Run: 5
+Passed: 0
+Failed: 5
+
+Test Results:
+  1. golden_flow.sh        - FAILED (Exit code 7)
+  2. test_transactions.sh  - FAILED (Exit code 1)
+  3. test_plaid_link.sh    - FAILED (Exit code 7)
+  4. test_receipts.sh      - FAILED (Exit code 1)
+  5. verify_in_dashboard.sh - FAILED (Exit code 1)
+
+Root Cause Analysis:
+- Exit code 7 indicates connection refused (curl error)
+- The backend services at http://localhost:3001 are not running
+- Tests require the Orion event API to be available
+
+Recommendations:
+1. Start the Orion backend services before running tests
+2. Ensure http://localhost:3001/api/events is accessible
+3. Verify GATEWAY_URL and ADMIN_API_KEY are correct
+
+================================================================================
+FAILED TEST CODE SECTIONS
+================================================================================
+
+--- golden_flow.sh (Lines 45-70) - First curl call section ---
+
+--- golden_flow.sh (Lines 40-76) - emit_event function and first API call ---
+40:     local payload="$2"
+41:     local description="$3"
+42: 
+43:     echo -e "${YELLOW}Emitting: ${event_type}${NC}"
+44:     echo -e "  ${description}"
+45: 
+46:     response=$(curl -s -X POST "${API_URL}" \           <-- FAILURE POINT: curl to http://localhost:3001/api/events
+47:         -H "Content-Type: application/json" \
+48:         -d "${payload}")
+49: 
+50:     event_id=$(echo "${response}" | jq -r '.id // .eventId // "unknown"')
+51: 
+52:     if [ "${event_id}" != "unknown" ] && [ "${event_id}" != "null" ]; then
+53:         echo -e "  ${GREEN}Success: Event ID = ${event_id}${NC}"
+54:         EVENT_IDS+=("${event_id}")
+55:         return 0
+56:     else
+57:         echo -e "  ${RED}Failed: ${response}${NC}"
+58:         return 1
+59:     fi
+60: }
+61: 
+62: # FI-1: Session Started
+63: echo -e "\n${BLUE}--- FI-1: Session Started ---${NC}"
+64: emit_event "finance.session_started" '{
+65:     "eventType": "finance.session_started",
+66:     "appId": "'"${APP_ID}"'",
+67:     "traceId": "'"${TRACE_ID}"'",
+68:     "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'",
+69:     "payload": {
+70:         "userId": "'"${USER_ID}"'",
+71:         "sessionId": "'"${SESSION_ID}"'",
+72:         "platform": "ios",
+73:         "appVersion": "2.5.0",
+74:         "features": ["plaid", "receipts", "budgets"]
+75:     }
+76: }' "User begins finance app session"
+
+--- test_plaid_link.sh (Lines 47-80) - plaid_item_linked test ---
+47: # Test 1: Emit plaid_item_linked with sandbox institution
+48: echo -e "${BLUE}--- Test 1: Emit plaid_item_linked ---${NC}"
+49: 
+50: ITEM_ID="item_sandbox_test_$(date +%s)"
+51: INSTITUTION_ID="ins_109508"  # First Platypus Bank (sandbox)
+52: 
+53: payload='{
+54:     "eventType": "finance.plaid_item_linked",
+55:     "appId": "'"${APP_ID}"'",
+56:     "traceId": "'"${TRACE_ID}"'",
+57:     "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'",
+58:     "payload": {
+59:         "userId": "'"${USER_ID}"'",
+60:         "sessionId": "'"${SESSION_ID}"'",
+61:         "item_id": "'"${ITEM_ID}"'",
+62:         "institution_id": "'"${INSTITUTION_ID}"'",
+63:         "institution_name": "First Platypus Bank",
+64:         "accounts": [
+65:             {
+66:                 "account_id": "acc_sandbox_checking",
+67:                 "account_mask": "1234",
+68:                 "account_type": "depository",
+69:                 "account_subtype": "checking",
+70:                 "name": "Plaid Checking"
+71:             },
+72:             ...
+73:         ]
+74:     }
+75: }'
+76: 
+77: echo "Emitting event with sandbox institution..."
+78: # Curl POST to API_URL fails with connection refused (exit code 7)
+
+--- test_transactions.sh (Lines 49-80) - emit_event and first test ---
+49: emit_event() {
+50:     local payload="$1"
+51: 
+52:     response=$(curl -s -X POST "${API_URL}" \           <-- FAILURE POINT: curl to http://localhost:3001/api/events
+53:         -H "Content-Type: application/json" \
+54:         -d "${payload}")
+55: 
+56:     event_id=$(echo "${response}" | jq -r '.id // .eventId // "unknown"')
+57: 
+58:     if [ "${event_id}" != "unknown" ] && [ "${event_id}" != "null" ]; then
+59:         EVENT_IDS+=("${event_id}")
+60:         echo "${event_id}"
+61:         return 0
+62:     else
+63:         echo "failed"
+64:         return 1
+65:     fi
+66: }
+67: 
+68: # Test 1: Emit transactions_sync_completed with counts
+69: echo -e "${BLUE}--- Test 1: Emit transactions_sync_completed ---${NC}"
+70: 
+71: ADDED_COUNT=45
+72: MODIFIED_COUNT=3
+73: REMOVED_COUNT=1
+74: 
+75: sync_payload='{
+76:     "eventType": "finance.transactions_sync_completed",
+77:     "appId": "'"${APP_ID}"'",
+78:     "traceId": "'"${TRACE_ID}"'",
+79:     "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'",
+80:     "payload": { ... }
+81: }'
+
+--- test_receipts.sh (Lines 48-80) - emit_event and receipt upload ---
+48: emit_event() {
+49:     local payload="$1"
+50: 
+51:     response=$(curl -s -X POST "${API_URL}" \           <-- FAILURE POINT: curl to http://localhost:3001/api/events
+52:         -H "Content-Type: application/json" \
+53:         -d "${payload}")
+54: 
+55:     event_id=$(echo "${response}" | jq -r '.id // .eventId // "unknown"')
+56: 
+57:     if [ "${event_id}" != "unknown" ] && [ "${event_id}" != "null" ]; then
+58:         EVENT_IDS+=("${event_id}")
+59:         echo "${event_id}"
+60:         return 0
+61:     else
+62:         echo "failed"
+63:         return 1
+64:     fi
+65: }
+66: 
+67: # Test 1: Emit receipt_uploaded with blobRef
+68: echo -e "${BLUE}--- Test 1: Emit receipt_uploaded ---${NC}"
+69: 
+70: RECEIPT_ID="receipt_$(date +%s)"
+71: BLOB_REF="gs://finance-receipts/${USER_ID}/${RECEIPT_ID}.jpg"
+72: 
+73: upload_payload='{
+74:     "eventType": "finance.receipt_uploaded",
+75:     "appId": "'"${APP_ID}"'",
+76:     "traceId": "'"${TRACE_ID}"'",
+77:     "timestamp": "'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'",
+78:     "payload": { ... }
+79: }'
+
+--- verify_in_dashboard.sh (Lines 46-80) - Event verification ---
+46: # Fetch all finance events
+47: echo -e "${YELLOW}Fetching finance events...${NC}"
+48: echo ""
+49: 
+50: # Query events with finance.* filter
+51: response=$(curl -s "${API_URL}?eventType=finance" 2>/dev/null || echo '{"events":[]}')  <-- GET request fails
+52: 
+53: # Try to extract events array (handle different API response formats)
+54: events=$(echo "${response}" | jq -r '.events // . | if type == "array" then . else [] end' 2>/dev/null || echo '[]')
+55: event_count=$(echo "${events}" | jq -r 'length' 2>/dev/null || echo '0')
+56: 
+57: echo -e "Found ${event_count} finance events"    <-- Shows 0 events found
+58: echo ""
+59: 
+60: # Verification 1: Check for required event types
+61: echo -e "${BLUE}--- Event Type Verification ---${NC}"
+62: 
+63: check_event_exists() {
+64:     local event_type="$1"
+65:     local found=$(echo "${events}" | jq -r --arg type "${event_type}" '[.[] | select(.eventType == $type)] | length' 2>/dev/null || echo '0')
+66: 
+67:     if [ "${found}" -gt 0 ]; then
+68:         echo -e "  Found ${found} ${event_type} event(s)"
+69:         return 0
+70:     else
+71:         echo -e "  ${YELLOW}No ${event_type} events found${NC}"
+72:         return 1
+73:     fi
+74: }
+75: 
+76: # Check for plaid_item_linked
+77: if check_event_exists "finance.plaid_item_linked"; then
+78:     check_result "finance.plaid_item_linked exists" "pass"
+79: else
+80:     check_result "finance.plaid_item_linked exists" "fail"    <-- FAILURE: No events to verify
+
+================================================================================
+END OF REPORT
+================================================================================

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV="${ROOT}/.venv/bin/python"
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+  index)
+    "$VENV" "${ROOT}/tools/index_repos.py" "$@"
+    ;;
+  query)
+    "$VENV" "${ROOT}/tools/rag_query.py" "$@"
+    ;;
+  serve)
+    "$VENV" "${ROOT}/tools/rag_server.py" "$@"
+    ;;
+  *)
+    echo "Usage:"
+    echo "  rag index --all | --repo <name>"
+    echo "  rag query \"text\" --repo all|<name> [--k 12] [--include_text]"
+    echo "  rag serve"
+    exit 1
+    ;;
+esac

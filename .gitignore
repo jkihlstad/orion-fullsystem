@@ -1,0 +1,47 @@
+# Nested git repositories (managed separately)
+repos/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Generated config (keep examples)
+docker-compose.yml
+
+# Dependencies
+node_modules/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Build outputs
+dist/
+build/
+.wrangler/
+.next/
+.turbo/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Temporary files
+tmp/
+temp/
+*.tmp

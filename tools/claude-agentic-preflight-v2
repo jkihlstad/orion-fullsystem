@@ -1,0 +1,571 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# =============================================================================
+# Claude Code Agentic Wrapper v2 with Power Flags and Context Budgeter
+# Window 16: Advanced preflight context injection with budget management
+# =============================================================================
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPOS_DIR="${SCRIPT_DIR}/../repos"
+PROMPT_FILE="${SCRIPT_DIR}/agentic_prompt.txt"
+
+# Budget configuration (configurable via environment)
+BUDGET_TOTAL=${AGENTIC_CONTEXT_BUDGET:-26000}
+BUDGET_PER_QUERY=${AGENTIC_QUERY_BUDGET:-6500}
+HITS_PER_QUERY=${AGENTIC_HITS_PER_QUERY:-6}
+
+# Color output for debugging (set AGENTIC_DEBUG=1 to enable)
+debug() {
+    if [[ "${AGENTIC_DEBUG:-0}" == "1" ]]; then
+        echo "[DEBUG] $*" >&2
+    fi
+}
+
+warn() {
+    echo "[WARN] $*" >&2
+}
+
+# =============================================================================
+# Requirement Checks
+# =============================================================================
+check_requirements() {
+    if [[ ! -f "$PROMPT_FILE" ]]; then
+        echo "Missing agentic prompt: $PROMPT_FILE" >&2
+        exit 1
+    fi
+
+    if ! command -v python3 &>/dev/null; then
+        warn "python3 not found, budget trimming will be limited"
+    fi
+}
+
+# =============================================================================
+# Flag Parsing
+# =============================================================================
+parse_flags() {
+    # Global variables set by parsing
+    REPO_OVERRIDE=""
+    FLAG_ALL="false"
+    FLAG_CONTRACTS="false"
+    FLAG_DOCS="false"
+    FLAG_NO_DOCS="false"
+    FLAG_NO_CONTRACTS="false"
+    CLEANED_ARGS=()
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --repo)
+                if [[ $# -lt 2 ]]; then
+                    echo "Error: --repo requires a repo name" >&2
+                    exit 1
+                fi
+                REPO_OVERRIDE="$2"
+                shift 2
+                ;;
+            --all)
+                FLAG_ALL="true"
+                shift
+                ;;
+            --contracts)
+                FLAG_CONTRACTS="true"
+                shift
+                ;;
+            --docs)
+                FLAG_DOCS="true"
+                shift
+                ;;
+            --no-docs)
+                FLAG_NO_DOCS="true"
+                shift
+                ;;
+            --no-contracts)
+                FLAG_NO_CONTRACTS="true"
+                shift
+                ;;
+            *)
+                CLEANED_ARGS+=("$1")
+                shift
+                ;;
+        esac
+    done
+}
+
+# =============================================================================
+# Repo Detection
+# =============================================================================
+detect_repo() {
+    local cwd="$PWD"
+
+    # Check if we're inside the repos directory
+    if [[ "$cwd" == *"/repos/"* ]]; then
+        echo "$cwd" | sed -n 's|.*/repos/\([^/]*\).*|\1|p'
+        return
+    fi
+
+    # Try git root detection
+    if gitroot="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+        basename "$gitroot"
+        return
+    fi
+
+    echo ""
+}
+
+# Get full repo root path
+get_repo_root() {
+    local repo_name="$1"
+
+    # Check for environment override first
+    if [[ -n "${REPO_ROOT_OVERRIDE:-}" ]]; then
+        echo "$REPO_ROOT_OVERRIDE"
+        return
+    fi
+
+    # Check if we're in the repos directory structure
+    if [[ -d "${REPOS_DIR}/${repo_name}" ]]; then
+        echo "${REPOS_DIR}/${repo_name}"
+        return
+    fi
+
+    # Try git root detection
+    if gitroot="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+        echo "$gitroot"
+        return
+    fi
+
+    echo "$PWD"
+}
+
+# =============================================================================
+# Build Repos List Based on Flags
+# =============================================================================
+build_repos_list() {
+    local detected="$1"
+    local repos=()
+
+    if [[ "$FLAG_ALL" == "true" ]]; then
+        # Include core ecosystem repos
+        repos+=("ecosystem-docs" "suite-contracts" "edge-gateway-worker" "ios-dashboard")
+        if [[ -n "$detected" ]] && [[ ! " ${repos[*]} " =~ " ${detected} " ]]; then
+            repos+=("$detected")
+        fi
+    else
+        # Start with docs and contracts if flags set
+        if [[ "$FLAG_DOCS" == "true" ]]; then
+            repos+=("ecosystem-docs")
+        fi
+
+        if [[ "$FLAG_CONTRACTS" == "true" ]]; then
+            repos+=("suite-contracts")
+        fi
+
+        # Always include detected repo if available
+        if [[ -n "$detected" ]]; then
+            if [[ ! " ${repos[*]:-} " =~ " ${detected} " ]]; then
+                repos+=("$detected")
+            fi
+        fi
+    fi
+
+    # If no repos found, default to ecosystem-docs for context
+    if [[ ${#repos[@]} -eq 0 ]]; then
+        repos+=("ecosystem-docs")
+    fi
+
+    echo "${repos[@]}"
+}
+
+# =============================================================================
+# Context Loaders
+# =============================================================================
+
+# Load file with optional line limit
+load_file() {
+    local path="$1"
+    local limit="${2:-0}"
+
+    if [[ ! -f "$path" ]]; then
+        debug "File not found: $path"
+        echo ""
+        return
+    fi
+
+    if [[ "$limit" -gt 0 ]]; then
+        head -n "$limit" "$path"
+    else
+        cat "$path"
+    fi
+}
+
+# Load repo index JSON
+load_repo_index() {
+    local repo="$1"
+    local path="${REPOS_DIR}/${repo}/.rag/repo_index.json"
+
+    if [[ -f "$path" ]]; then
+        echo "--- REPO INDEX: ${repo} ---"
+        cat "$path"
+        echo ""
+    fi
+}
+
+# Load symbols JSON (with limit)
+load_symbols() {
+    local repo="$1"
+    local limit="${2:-100}"
+    local path="${REPOS_DIR}/${repo}/.rag/symbols.json"
+
+    if [[ -f "$path" ]]; then
+        echo "--- SYMBOLS (top ${limit}): ${repo} ---"
+        head -n "$limit" "$path"
+        echo "..."
+        echo ""
+    fi
+}
+
+# Load repo brief (highest priority reference doc)
+load_repo_brief() {
+    local repo="$1"
+    local brief_path="${REPOS_DIR}/${repo}/.rag/repo_brief.md"
+    local arch_path="${REPOS_DIR}/${repo}/ARCHITECTURE.md"
+
+    if [[ -f "$brief_path" ]]; then
+        echo "--- REPO BRIEF: ${repo} ---"
+        cat "$brief_path"
+        echo ""
+    fi
+
+    if [[ -f "$arch_path" ]]; then
+        echo "--- ARCHITECTURE: ${repo} ---"
+        cat "$arch_path"
+        echo ""
+    fi
+}
+
+# Load ecosystem docs
+load_docs() {
+    local limit="${1:-100}"
+    local docs_dir="${REPOS_DIR}/ecosystem-docs"
+    local content=""
+
+    if [[ -d "$docs_dir" ]]; then
+        content+="--- SYSTEM_MAP.md ---"$'\n'
+        content+="$(load_file "${docs_dir}/SYSTEM_MAP.md")"$'\n\n'
+
+        content+="--- CONTRACTS.md (excerpt) ---"$'\n'
+        content+="$(load_file "${docs_dir}/CONTRACTS.md" "$limit")"$'\n\n'
+
+        content+="--- GATEWAY_API.md (excerpt) ---"$'\n'
+        content+="$(load_file "${docs_dir}/GATEWAY_API.md" 80)"$'\n\n'
+    fi
+
+    echo "$content"
+}
+
+# Load contracts from suite-contracts
+load_contracts() {
+    local limit="${1:-50}"
+    local contracts_dir="${REPOS_DIR}/suite-contracts"
+    local content=""
+
+    if [[ -d "$contracts_dir" ]]; then
+        content+="--- suite-contracts/src/eventTypes.ts ---"$'\n'
+        content+="$(load_file "${contracts_dir}/src/eventTypes.ts" "$limit")"$'\n\n'
+
+        content+="--- suite-contracts/src/consentScopes.ts ---"$'\n'
+        content+="$(load_file "${contracts_dir}/src/consentScopes.ts" "$limit")"$'\n\n'
+
+        if [[ -f "${contracts_dir}/registry/registry.json" ]]; then
+            content+="--- suite-contracts/registry/registry.json (excerpt) ---"$'\n'
+            content+="$(load_file "${contracts_dir}/registry/registry.json" 100)"$'\n\n'
+        fi
+    fi
+
+    echo "$content"
+}
+
+# Search code in repo using grep
+search_code() {
+    local repo="$1"
+    local pattern="$2"
+    local limit="${3:-$HITS_PER_QUERY}"
+    local repo_path="${REPOS_DIR}/${repo}"
+
+    if [[ ! -d "$repo_path" ]]; then
+        return
+    fi
+
+    local results
+    results=$(grep -rn --include="*.ts" --include="*.tsx" --include="*.swift" \
+        --include="*.js" --include="*.json" \
+        "$pattern" "$repo_path" 2>/dev/null | head -n "$limit" || true)
+
+    if [[ -n "$results" ]]; then
+        echo "--- CODE SEARCH: '${pattern}' in ${repo} ---"
+        echo "$results"
+        echo ""
+    fi
+}
+
+# =============================================================================
+# Context Budgeter (Python inline)
+# =============================================================================
+budget_and_trim() {
+    local content="$1"
+    local budget="$2"
+
+    # If python3 available, use smart trimming
+    if command -v python3 &>/dev/null; then
+        python3 <<PYEOF
+import sys
+
+content = '''$content'''
+budget = $budget
+
+# If under budget, output as-is
+if len(content) <= budget:
+    print(content)
+    sys.exit(0)
+
+# Split into blocks by section headers
+import re
+blocks = re.split(r'(---[^-]+---)', content)
+
+# Reconstruct with trimming
+result = []
+used = 0
+per_block_budget = budget // max(len(blocks), 1)
+
+for block in blocks:
+    if used >= budget:
+        break
+
+    remaining = budget - used
+    if len(block) <= remaining:
+        result.append(block)
+        used += len(block)
+    else:
+        # Trim block to fit
+        trimmed = block[:remaining - 20] + "\n[...trimmed...]\n"
+        result.append(trimmed)
+        used += len(trimmed)
+        break
+
+print(''.join(result))
+PYEOF
+    else
+        # Fallback: simple character truncation
+        if [[ ${#content} -le $budget ]]; then
+            echo "$content"
+        else
+            echo "${content:0:$budget}"$'\n[...truncated due to budget...]'
+        fi
+    fi
+}
+
+# =============================================================================
+# Build Full Context with Priority Order
+# =============================================================================
+build_context() {
+    local repos_str="$1"
+    read -ra repos <<< "$repos_str"
+
+    local blocks=()
+    local block_names=()
+
+    # Priority 0 (HIGHEST): Repo briefs and ARCHITECTURE.md for each repo
+    # This gives Claude instant orientation before any other context
+    for repo in "${repos[@]}"; do
+        if [[ "$repo" != "ecosystem-docs" ]] && [[ "$repo" != "suite-contracts" ]]; then
+            debug "Loading repo_brief + ARCHITECTURE for $repo..."
+            local brief_block
+            brief_block=$(load_repo_brief "$repo")
+            if [[ -n "$brief_block" ]]; then
+                blocks+=("$brief_block")
+                block_names+=("brief:$repo")
+            fi
+        fi
+    done
+
+    # Priority 1: Docs (if ecosystem-docs in repos)
+    if [[ " ${repos[*]} " =~ " ecosystem-docs " ]]; then
+        debug "Loading ecosystem-docs..."
+        local docs_block
+        docs_block=$(load_docs 100)
+        if [[ -n "$docs_block" ]]; then
+            blocks+=("$docs_block")
+            block_names+=("docs")
+        fi
+    fi
+
+    # Priority 2: Contracts (if suite-contracts in repos)
+    if [[ " ${repos[*]} " =~ " suite-contracts " ]]; then
+        debug "Loading suite-contracts..."
+        local contracts_block
+        contracts_block=$(load_contracts 60)
+        if [[ -n "$contracts_block" ]]; then
+            blocks+=("$contracts_block")
+            block_names+=("contracts")
+        fi
+    fi
+
+    # Priority 3: Repo indexes for each repo
+    for repo in "${repos[@]}"; do
+        if [[ "$repo" != "ecosystem-docs" ]] && [[ "$repo" != "suite-contracts" ]]; then
+            debug "Loading repo_index for $repo..."
+            local index_block
+            index_block=$(load_repo_index "$repo")
+            if [[ -n "$index_block" ]]; then
+                blocks+=("$index_block")
+                block_names+=("repo_index:$repo")
+            fi
+        fi
+    done
+
+    # Priority 4: Symbols for each repo
+    for repo in "${repos[@]}"; do
+        if [[ "$repo" != "ecosystem-docs" ]] && [[ "$repo" != "suite-contracts" ]]; then
+            debug "Loading symbols for $repo..."
+            local symbols_block
+            symbols_block=$(load_symbols "$repo" 80)
+            if [[ -n "$symbols_block" ]]; then
+                blocks+=("$symbols_block")
+                block_names+=("symbols:$repo")
+            fi
+        fi
+    done
+
+    # Build combined context with budgeting
+    local combined=""
+    local used=0
+
+    for i in "${!blocks[@]}"; do
+        local block="${blocks[$i]}"
+        local name="${block_names[$i]}"
+        local block_len=${#block}
+
+        # Check if adding this block would exceed budget
+        if (( used + block_len > BUDGET_TOTAL )); then
+            debug "Budget limit reached at block: $name (used: $used, block: $block_len, total: $BUDGET_TOTAL)"
+
+            # Try to fit a trimmed version
+            local remaining=$((BUDGET_TOTAL - used))
+            if (( remaining > 500 )); then
+                local trimmed
+                trimmed=$(budget_and_trim "$block" "$remaining")
+                combined+="$trimmed"$'\n'
+                used+=${#trimmed}
+            fi
+            break
+        fi
+
+        combined+="$block"$'\n'
+        used=$((used + block_len))
+        debug "Added block: $name (size: $block_len, total used: $used)"
+    done
+
+    echo "$combined"
+}
+
+# =============================================================================
+# Main Entry Point
+# =============================================================================
+main() {
+    check_requirements
+
+    # Parse all arguments
+    parse_flags "$@"
+
+    # Reconstruct message from cleaned args
+    local msg="${CLEANED_ARGS[*]:-}"
+
+    # Check for @agentic trigger
+    if ! echo "$msg" | grep -q "@agentic"; then
+        # Not an agentic request, pass through to regular claude
+        exec claude "$@"
+    fi
+
+    # DEFAULT: Always include --docs and --contracts for @agentic requests
+    # This ensures cross-repo context is always available (read-only)
+    # Use --no-docs or --no-contracts to explicitly disable
+    if [[ "$FLAG_ALL" != "true" ]]; then
+        if [[ "$FLAG_NO_DOCS" == "true" ]]; then
+            FLAG_DOCS="false"
+            debug "Docs disabled via --no-docs"
+        elif [[ "$FLAG_DOCS" != "true" ]]; then
+            FLAG_DOCS="true"
+            debug "Auto-enabling --docs for @agentic"
+        fi
+
+        if [[ "$FLAG_NO_CONTRACTS" == "true" ]]; then
+            FLAG_CONTRACTS="false"
+            debug "Contracts disabled via --no-contracts"
+        elif [[ "$FLAG_CONTRACTS" != "true" ]]; then
+            FLAG_CONTRACTS="true"
+            debug "Auto-enabling --contracts for @agentic"
+        fi
+    fi
+
+    # Remove @agentic from message
+    local cleaned
+    cleaned="$(echo "$msg" | sed 's/@agentic//g' | sed 's/  */ /g' | sed 's/^ *//;s/ *$//')"
+
+    # Determine repo
+    local detected_repo
+    if [[ -n "$REPO_OVERRIDE" ]]; then
+        detected_repo="$REPO_OVERRIDE"
+        debug "Using repo override: $detected_repo"
+    else
+        detected_repo="$(detect_repo)"
+        debug "Detected repo: ${detected_repo:-none}"
+    fi
+
+    # Get REPO_ROOT and REPO_NAME for scope guard
+    local REPO_NAME="${detected_repo:-unknown}"
+    local REPO_ROOT
+    REPO_ROOT="$(get_repo_root "$detected_repo")"
+    debug "REPO_ROOT: $REPO_ROOT"
+    debug "REPO_NAME: $REPO_NAME"
+
+    # Export for downstream tools
+    export REPO_ROOT
+    export REPO_NAME
+
+    # Build repos list
+    local repos_list
+    repos_list="$(build_repos_list "$detected_repo")"
+    debug "Repos list: $repos_list"
+
+    # Build context
+    local preflight_context
+    preflight_context="$(build_context "$repos_list")"
+
+    # Load agentic protocol and substitute REPO_ROOT/REPO_NAME
+    local agentic_protocol
+    agentic_protocol="$(cat "$PROMPT_FILE")"
+    agentic_protocol="${agentic_protocol//\$\{REPO_ROOT\}/$REPO_ROOT}"
+    agentic_protocol="${agentic_protocol//\$\{REPO_NAME\}/$REPO_NAME}"
+
+    # Construct full prompt
+    local full_prompt="=== PREFLIGHT CONTEXT ===
+(Budget: ${BUDGET_TOTAL} chars, Repos: ${repos_list})
+(WRITE SCOPE: ${REPO_NAME} @ ${REPO_ROOT})
+
+${preflight_context}
+
+=== AGENTIC PROTOCOL ===
+${agentic_protocol}
+
+=== USER REQUEST ===
+${cleaned}"
+
+    # Debug output
+    debug "Full prompt size: ${#full_prompt} chars"
+
+    # Execute claude with full context
+    exec claude "$full_prompt"
+}
+
+# Run main with all arguments
+main "$@"

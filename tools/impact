@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Impact Analyzer CLI wrapper
+python3 "$(dirname "$0")/impact.py" "$@"

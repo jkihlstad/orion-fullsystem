@@ -1,0 +1,19 @@
+# Gateway local .dev.vars (recommended for Wrangler dev)
+# Copy to edge-gateway-worker/.dev.vars
+
+CLERK_ISSUER=https://<your-clerk-issuer>
+CLERK_JWKS_URL=https://<your-clerk-jwks-url>
+ADMIN_API_KEY=dev_admin_key_123
+
+REGISTRY_STRICT_MODE=true
+REGISTRY_DEV_ALLOW_UNKNOWN=false
+
+# downstream service tokens/urls (dev)
+CONVEX_INGEST_URL=http://localhost:3210/insertBatch
+CONVEX_SERVICE_TOKEN=dev_convex_token
+
+BRAIN_QUERY_URL=http://localhost:8788/v1/query
+BRAIN_SERVICE_TOKEN=dev_brain_token
+
+SOCIAL_SIGNAL_URL=http://localhost:8790/v1/signal
+SOCIAL_SERVICE_TOKEN=dev_social_token

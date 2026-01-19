@@ -1,0 +1,21 @@
+{
+  "baseDir": "/Users/tonyakihlstadius/Documents/Orion/Orion Codebase RAG/repos",
+  "repos": [
+    { "name": "ios-finance", "path": "ios-finance" },
+    { "name": "ios-browser", "path": "ios-browser" },
+    { "name": "ios-dating", "path": "ios-dating" },
+    { "name": "ios-social-networking", "path": "ios-social-networking" },
+    { "name": "ios-tasks", "path": "ios-tasks" },
+    { "name": "ios-calendar", "path": "ios-calendar" },
+    { "name": "ios-email", "path": "ios-email" },
+    { "name": "ios-communication", "path": "ios-communication" },
+    { "name": "ios-sleep", "path": "ios-sleep" },
+    { "name": "ios-workouts", "path": "ios-workouts" },
+    { "name": "ios-nutrition", "path": "ios-nutrition" },
+    { "name": "ios-dashboard", "path": "ios-dashboard" },
+    { "name": "brain-platform", "path": "brain-platform" },
+    { "name": "convex-ingestion-store", "path": "convex-ingestion-store" },
+    { "name": "social-backend", "path": "social-backend" },
+    { "name": "suite-contracts", "path": "suite-contracts" }
+  ]
+}
